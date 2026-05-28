@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Study AI - Premium Study Notes Generator</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- App stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Lumina<span>Study.AI</span></h1>
+                    <p>AI-Powered Educational Core</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <button id="toggle-history-btn" class="header-btn tooltip" data-tooltip="View Saved Notes">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>History</span>
+                </button>
+                <div class="api-status-badge" id="api-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking Connection...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            
+            <!-- Left Panel: Content Input & Control Settings -->
+            <section class="panel input-panel">
+                <div class="panel-card">
+                    <h2 class="section-title"><i class="fa-solid fa-pen-nib"></i> Configure Study Session</h2>
+                    
+                    <!-- Input Type Tabs -->
+                    <div class="input-tabs">
+                        <button class="tab-btn active" data-type="topic">
+                            <i class="fa-solid fa-magnifying-glass"></i> Topic Prompt
+                        </button>
+                        <button class="tab-btn" data-type="text">
+                            <i class="fa-solid fa-align-left"></i> Paste Raw Text
+                        </button>
+                    </div>
+                    
+                    <!-- Text Area Input -->
+                    <div class="input-group">
+                        <label for="study-input" id="input-label">Enter Topic to Learn</label>
+                        <div class="textarea-wrapper">
+                            <textarea id="study-input" placeholder="e.g. Quantum Computing superposition, photosynthesis reactions, or paste full textbook chapters..." maxlength="10000"></textarea>
+                            <div class="textarea-meta">
+                                <span id="char-counter">0 / 10000</span>
+                                <button id="clear-input-btn" class="tooltip" data-tooltip="Clear Input"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                        <p class="input-error-msg" id="input-error">Please provide a valid topic or content to summarize.</p>
+                    </div>
+                    
+                    <!-- Parameters Settings -->
+                    <div class="settings-grid">
+                        <!-- Length Selection (Segmented Control) -->
+                        <div class="setting-group">
+                            <label><i class="fa-solid fa-compress"></i> Notes Depth Level</label>
+                            <div class="segmented-control">
+                                <input type="radio" name="length" id="len-short" value="short">
+                                <label for="len-short">Short</label>
+                                
+                                <input type="radio" name="length" id="len-medium" value="medium" checked>
+                                <label for="len-medium">Medium</label>
+                                
+                                <input type="radio" name="length" id="len-detailed" value="detailed">
+                                <label for="len-detailed">Detailed</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Tone Selection -->
+                        <div class="setting-group">
+                            <label for="tone-select"><i class="fa-solid fa-wand-magic-sparkles"></i> Explanatory Tone</label>
+                            <div class="select-wrapper">
+                                <select id="tone-select">
+                                    <option value="balanced" selected>Balanced & Educational</option>
+                                    <option value="simplified">For Beginners (Analogy Heavy)</option>
+                                    <option value="academic">Academic & Advanced</option>
+                                    <option value="funny">Humorous & Memorable</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Trigger Button -->
+                    <button id="generate-btn" class="primary-btn">
+                        <span class="btn-content">
+                            <i class="fa-solid fa-bolt"></i> Synthesize Study Notes
+                        </span>
+                        <span class="btn-loader-content hide">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i> Analyzing Knowledge Base...
+                        </span>
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Right Panel: Generated Output -->
+            <section class="panel output-panel">
+                <div class="panel-card output-card">
+                    
+                    <!-- Empty Initial State -->
+                    <div class="output-empty-state" id="output-empty">
+                        <div class="empty-illustration">
+                            <div class="atom-loader">
+                                <div class="electron"></div>
+                                <div class="electron"></div>
+                                <div class="electron"></div>
+                                <i class="fa-solid fa-brain empty-brain-icon"></i>
+                            </div>
+                        </div>
+                        <h3>Awaiting Your Input</h3>
+                        <p>Configure a topic on the left to synthesize premium, highly structured academic notes complete with vocabulary indexes, core concept guides, real-world examples, and self-testing quizzes.</p>
+                        <div class="suggestions-chips">
+                            <span>Try:</span>
+                            <button class="chip-suggestion">Photosynthesis Light Cycle</button>
+                            <button class="chip-suggestion">Blockchain consensus algorithms</button>
+                            <button class="chip-suggestion">Mitosis phases</button>
+                        </div>
+                    </div>
+
+                    <!-- Skeleton Loader State -->
+                    <div class="output-loader-state hide" id="output-loader">
+                        <div class="skeleton-header shimmer"></div>
+                        <div class="skeleton-meta shimmer"></div>
+                        <div class="skeleton-block shimmer">
+                            <div class="skeleton-line shimmer"></div>
+                            <div class="skeleton-line shimmer"></div>
+                            <div class="skeleton-line shimmer" style="width: 75%;"></div>
+                        </div>
+                        <div class="skeleton-header shimmer" style="width: 50%;"></div>
+                        <div class="skeleton-block shimmer">
+                            <div class="skeleton-line shimmer" style="width: 90%;"></div>
+                            <div class="skeleton-line shimmer"></div>
+                            <div class="skeleton-line shimmer" style="width: 60%;"></div>
+                        </div>
+                        <div class="loader-status-container">
+                            <p id="loader-status-msg">Contacting educational neural networks...</p>
+                        </div>
+                    </div>
+
+                    <!-- Rich Rendered Output -->
+                    <div class="output-content-state hide" id="output-content-container">
+                        <!-- Floating Action Toolbar -->
+                        <div class="output-toolbar">
+                            <div class="toolbar-left">
+                                <span class="notes-metadata" id="notes-meta-tag">
+                                    <i class="fa-solid fa-file-lines"></i> Topic Guide
+                                </span>
+                            </div>
+                            <div class="toolbar-actions">
+                                <button id="copy-btn" class="toolbar-btn tooltip" data-tooltip="Copy Markdown">
+                                    <i class="fa-solid fa-copy"></i> Copy
+                                </button>
+                                <button id="pdf-btn" class="toolbar-btn tooltip" data-tooltip="Download as PDF">
+                                    <i class="fa-solid fa-file-pdf"></i> PDF
+                                </button>
+                                <button id="speak-btn" class="toolbar-btn tooltip" data-tooltip="Read Aloud Summary">
+                                    <i class="fa-solid fa-volume-high"></i> Listen
+                                </button>
+                                <button id="quiz-btn" class="toolbar-btn highlight tooltip" data-tooltip="Test Your Knowledge!">
+                                    <i class="fa-solid fa-gamepad"></i> Quiz Mode
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Render Output -->
+                        <div class="markdown-body" id="study-notes-output">
+                            <!-- Rendered Markdown goes here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Sidebar Drawer: Stored History -->
+        <aside class="history-drawer" id="history-sidebar">
+            <div class="drawer-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Study Logs</h3>
+                <button id="close-history-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="drawer-search">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="history-search" placeholder="Search saved study logs...">
+            </div>
+            
+            <div class="drawer-content" id="history-list-container">
+                <!-- Stored note links list -->
+                <div class="history-empty">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <p>No study logs recorded yet. Generated notes will automatically save here.</p>
+                </div>
+            </div>
+            
+            <div class="drawer-footer">
+                <button id="clear-history-btn" class="danger-btn"><i class="fa-solid fa-trash-can"></i> Clear All History</button>
+            </div>
+        </aside>
+        <div class="drawer-overlay" id="history-overlay"></div>
+
+        <!-- Fullscreen Interactive Quiz Modal -->
+        <div class="quiz-modal" id="quiz-container">
+            <div class="quiz-glass-card">
+                <!-- Header -->
+                <div class="quiz-header">
+                    <div class="quiz-branding">
+                        <i class="fa-solid fa-brain quiz-icon"></i>
+                        <h3>Active Study Recall</h3>
+                    </div>
+                    <button id="close-quiz-btn" class="quiz-close-btn"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Game Screen -->
+                <div class="quiz-body" id="quiz-body">
+                    <!-- Progress Bar -->
+                    <div class="quiz-progress-wrapper">
+                        <div class="quiz-progress-text">Question <span id="current-q-num">1</span> of <span id="total-q-num">5</span></div>
+                        <div class="quiz-progress-bar">
+                            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 20%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <div class="quiz-question-box">
+                        <h2 id="quiz-question-text">Loading multiple-choice questions...</h2>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="quiz-options-grid" id="quiz-options-container">
+                        <!-- Option Buttons generated dynamically -->
+                    </div>
+
+                    <!-- Explanation Drawer -->
+                    <div class="quiz-explanation-box hide" id="quiz-explanation-container">
+                        <div class="explanation-status" id="quiz-result-header">
+                            <i class="fa-solid fa-circle-check"></i> Correct Response!
+                        </div>
+                        <p id="quiz-explanation-text">Explanation goes here.</p>
+                        <button id="next-question-btn" class="primary-btn">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Screen -->
+                <div class="quiz-results-screen hide" id="quiz-results-container">
+                    <div class="results-visual">
+                        <div class="trophy-glow">
+                            <i class="fa-solid fa-trophy trophy-icon"></i>
+                        </div>
+                    </div>
+                    <h2>Recall Session Complete!</h2>
+                    <p class="results-score">Your score: <span id="quiz-score-display">0/5</span> (<span id="quiz-pct-display">0%</span>)</p>
+                    <p class="results-msg" id="quiz-feedback-msg">Fantastic recall! You're ready to ace this topic.</p>
+                    
+                    <div class="results-actions">
+                        <button id="restart-quiz-btn" class="primary-btn"><i class="fa-solid fa-arrows-rotate"></i> Play Again</button>
+                        <button id="exit-quiz-btn" class="secondary-btn"><i class="fa-solid fa-arrow-left"></i> Exit to Notes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Required Third Party CDNs -->
+    <!-- Marked.js for fast Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Html2pdf.js for styling-friendly PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Application Logic -->
+    <script src="js/script.js"></script>
+</body>
+</html>

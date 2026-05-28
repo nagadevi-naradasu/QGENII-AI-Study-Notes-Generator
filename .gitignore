@@ -1,0 +1,25 @@
+# Environmental variables
+.env
+
+# Python Caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# IDE / Editor Files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Local system conversation artifacts
+.system_generated/
+scratch/
+task.md
+implementation_plan.md
+walkthrough.md
